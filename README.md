@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
-A hands-on study of machine learning concepts, built from scratch. 
+A hands-on study of machine learning concepts, built from scratch.
 
 ## Notebooks
 
@@ -52,48 +52,6 @@ The GPT from notebook 2 is the 2020 baseline. Every production model since — L
 The GPT from notebooks 2–3 is a next-token predictor. To turn it into a useful assistant, it undergoes fine-tuning — but fine-tuning is not one thing. This notebook walks the full pipeline: Supervised Fine-Tuning (SFT) teaches the model the format of helpful responses through imitation; Reinforcement Learning from Human Feedback (RLHF) then aligns it to human preferences using reward signals rather than labels. Direct Preference Optimization (DPO) is shown as a simpler alternative that skips the reward model entirely.
 
 **You'll learn:** Why pre-training alone produces a knowledgeable but unusable model. How SFT differs from RL — one is pattern matching, the other is learning from feedback. How a reward model is trained and used. Why DPO can replace PPO for preference alignment. How LoRA adapts massive models by training only low-rank residuals — on a MacBook.
-
----
-
-### Course 2 — Recommendation Engines
-
-Where Course 1 asked "what comes next in a sequence?", Course 2 asks "what does this user want to watch next?" The same embeddings and the same transformer appear — but the problem structure is different. Most of the data is missing. There are no clean input→label pairs. Users never told you what they like; you infer it from what they watched.
-
-#### 1. [The Problem](notebooks/recommendation_engine/1_the_problem.ipynb) — A Matrix Full of Holes
-
-The user-item matrix: rows are users, columns are items, most cells are empty. Establish this as matrix completion — a different problem from classification. Build three baselines from scratch: global mean, item mean, and user+item biases. Introduce RMSE and Precision@K as the two ways to measure a recommender — and show they sometimes disagree.
-
-**You'll learn:** Why rating prediction and ranking quality are different objectives. How user and item biases alone beat naive baselines. Why evaluation on training data is meaningless for recommendation.
-
-#### 2. [Collaborative Filtering](notebooks/recommendation_engine/2_collaborative_filtering.ipynb) — Users Like You
-
-Find users similar to the target user, borrow their ratings. Build user-user and item-item collaborative filtering from scratch using cosine similarity. Show where it works and where it collapses: sparse users share too few items to establish reliable similarity.
-
-**You'll learn:** How cosine similarity measures taste overlap. Why item-item CF is more stable than user-user CF. Why sparsity is the fundamental enemy of neighbourhood methods.
-
-#### 3. [Matrix Factorization](notebooks/recommendation_engine/3_matrix_factorization.ipynb) — Learning Hidden Taste
-
-Every user becomes a short vector. Every item becomes a short vector. The predicted rating is their dot product. Build this in pure Python with SGD — the same four-step training loop from ML Foundations. The embeddings are the same idea as Course 1 notebook 2, now applied to people and films instead of characters.
-
-**You'll learn:** How latent factors emerge from ratings alone — nobody labels the genres, the model discovers them. Why L2 regularisation is essential with many embedding parameters. The cold start problem: new users and items have no vector.
-
-#### 4. [Neural Collaborative Filtering](notebooks/recommendation_engine/4_neural_collaborative_filtering.ipynb) — Beyond Dot Products
-
-Replace the dot product with an MLP. User and item embeddings are concatenated and passed through hidden layers, learning nonlinear interactions the dot product cannot express. Extend to the two-tower architecture — separate user and item networks whose embeddings combine only at the end — which is how YouTube and Pinterest serve recommendations at scale.
-
-**You'll learn:** Why the dot product is a linear bottleneck. How the two-tower design enables precomputed item embeddings and fast nearest-neighbour retrieval. How adding content features (genre, metadata) partially solves cold start.
-
-#### 5. [Sequential Recommendation](notebooks/recommendation_engine/5_sequential_recommendation.ipynb) — What You're In the Mood For
-
-Treat each user's watch history as a sequence ordered by time. Predict the next item given the preceding ones. This is the language model problem from Course 1 with a different vocabulary: items instead of characters, watch history instead of text. Apply the transformer directly.
-
-**You'll learn:** Why a bag-of-ratings misses mood shifts. How the same causal self-attention from Course 1 applies unchanged to item sequences. The difference between Hit@K (ranking) and RMSE (rating prediction) as evaluation targets.
-
-#### 6. [Exploration vs Exploitation](notebooks/recommendation_engine/6_exploration_exploitation.ipynb) — The Bandit Problem
-
-Every recommender faces a bootstrap problem: how do you learn what a new user likes before they've rated anything? How do you surface a new item that has no ratings yet? Build three strategies from scratch — ε-greedy, UCB, and Thompson Sampling — and race them on a simulated engagement environment.
-
-**You'll learn:** Why pure exploitation creates filter bubbles and why pure exploration wastes recommendations. How UCB uses uncertainty as a bonus to direct exploration. How Thompson Sampling frames the problem as Bayesian inference. How the multi-armed bandit is RL with one step — and how it connects to RLHF.
 
 ## Lab
 
