@@ -12,27 +12,28 @@ The goal is **understanding**, not production code. Clarity beats cleverness. Ex
 ```
 notebooks/
 ├── foundational/
-│   ├── foundations.ipynb     # 0. ML basics, gradient descent, linear/logistic regression
-│   └── neural_net.ipynb      # 1. Autograd engine, backprop, MLP (pure Python)
-└── gpt/
-    ├── embeddings.ipynb      # 2. First language model, PyTorch tensors
-    ├── transformer.ipynb     # 3. Attention mechanism, full GPT
-    │
-    │   # Going further — independent of each other, each builds on the core path:
-    ├── scaling.ipynb         # GPU training, checkpoints, scaling up
-    ├── modern_gpt.ipynb      # RoPE, RMSNorm, Flash Attention, GQA, KV cache
-    ├── bpe_tokenizer.ipynb   # Byte-Pair Encoding from scratch (pure Python)
-    └── finetuning.ipynb      # LoRA, SFT, DPO on TinyLlama
+│   ├── 1_foundations.ipynb   # ML basics, gradient descent, linear/logistic regression
+│   └── 2_neural_net.ipynb    # Autograd engine, backprop, MLP (pure Python)
+├── gpt/                      # Course 1 — Building a GPT from Scratch
+│   ├── 1_embeddings.ipynb    # First language model, PyTorch tensors
+│   ├── 2_transformer.ipynb   # Attention mechanism, full GPT
+│   └── 3_modern_gpt.ipynb    # RMSNorm, Flash Attention, RoPE, GQA, KV cache, BPE
+├── moe/                       # Course 2 — Mixture of Experts (builds on Course 1)
+│   └── 1_mixture_of_experts.ipynb  # Router, sparse top-k routing, load-balancing loss
+└── finetuning/                # Course 3 — Fine-tuning and RL (builds on Course 1)
+    └── 1_finetuning.ipynb    # SFT, RLHF, DPO, LoRA
 
 data/
 └── tinyshakespeare.txt   # tiny Shakespeare corpus (~1.1MB, 65 unique chars)
 
 lab/
 ├── gpt_train_v1.py       # Shakespeare training loop as a command-line script
-└── gpt_train_v2.py       # + cosine LR schedule, gradient clipping, smol-smoltalk
+├── gpt_train_v2.py       # + cosine LR schedule, gradient clipping, smol-smoltalk
+├── moe_train.py          # Sparse MoE-GPT training loop as a command-line script
+└── finetune_train.py     # LoRA SFT + DPO fine-tuning loop as a command-line script
 ```
 
-**The core notebooks (0–3) form one continuous narrative.** Each builds on the last, replacing one abstraction with something concrete. Read them in order. The "going further" notebooks are independent of each other — each picks up where notebook 3 leaves off and goes deeper on a specific topic.
+**The foundational notebooks and Course 1 (`gpt/1`–`3`) form one continuous narrative.** Each builds on the last, replacing one abstraction with something concrete. Read them in order. **Courses 2 and 3 (`moe/`, `finetuning/`) build on Course 1** — each assumes the reader knows how a transformer block works. `moe/` replaces the feed-forward sublayer with a routed bank of experts; `finetuning/` takes a pretrained model and turns it into an assistant. Courses beyond Course 1 are independent of each other (each builds on the core path, not on one another), but each course's own notebooks are read in order.
 
 ## Core principles
 

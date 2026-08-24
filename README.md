@@ -47,9 +47,27 @@ The GPT from notebook 2 is the 2020 baseline. Every production model since — L
 
 **You'll learn:** Why RMSNorm drops the centering step without losing quality. How Flash Attention achieves O(T) memory instead of O(T²). How RoPE encodes relative position via rotation of Q and K. How GQA reduces the KV cache by sharing key/value heads. How a KV cache turns O(T²) generation into O(T).
 
-#### 4. [Fine-tuning and RL](notebooks/gpt/4_finetuning.ipynb) — From Predictor to Assistant
+---
 
-The GPT from notebooks 2–3 is a next-token predictor. To turn it into a useful assistant, it undergoes fine-tuning — but fine-tuning is not one thing. This notebook walks the full pipeline: Supervised Fine-Tuning (SFT) teaches the model the format of helpful responses through imitation; Reinforcement Learning from Human Feedback (RLHF) then aligns it to human preferences using reward signals rather than labels. Direct Preference Optimization (DPO) is shown as a simpler alternative that skips the reward model entirely.
+### Course 2 — Mixture of Experts
+
+Builds on Course 1's transformer block. One idea, developed to a working model: replace a single dense feed-forward layer with many narrow ones and a router that picks a few per token — more parameters, without more compute per token.
+
+#### 1. [Mixture of Experts](notebooks/moe/1_mixture_of_experts.ipynb) — Sparse Compute at Scale
+
+An expert turns out to be nothing new — just the same `FeedForward` from Course 1, replicated. The notebook builds up from there: a router that scores tokens against experts, a dense (soft) mixture that proves the gating mechanism but saves no compute, then sparse top-k routing that actually skips unselected experts. Training an unbalanced router shows the classic MoE failure mode — routing collapse — live, motivates the Switch Transformer's auxiliary load-balancing loss, and finishes with a three-way comparison (dense-narrow vs. dense-wide vs. sparse MoE) on tiny Shakespeare.
+
+**You'll learn:** Why a dense mixture-of-experts doesn't save any compute. How top-k routing decouples parameter count from compute cost. Why routers collapse onto a handful of favourite experts without help, and how the auxiliary load-balancing loss fixes it. The difference between a model's total parameters and its active parameters per token — the number that actually matters for MoE's cost-quality tradeoff.
+
+---
+
+### Course 3 — Fine-tuning and RL
+
+Builds on Course 1's GPT. Takes a pretrained model — a fluent but unusable next-token predictor — and turns it into an assistant.
+
+#### 1. [Fine-tuning and RL](notebooks/finetuning/1_finetuning.ipynb) — From Predictor to Assistant
+
+The GPT from Course 1 is a next-token predictor. To turn it into a useful assistant, it undergoes fine-tuning — but fine-tuning is not one thing. This notebook walks the full pipeline: Supervised Fine-Tuning (SFT) teaches the model the format of helpful responses through imitation; Reinforcement Learning from Human Feedback (RLHF) then aligns it to human preferences using reward signals rather than labels. Direct Preference Optimization (DPO) is shown as a simpler alternative that skips the reward model entirely.
 
 **You'll learn:** Why pre-training alone produces a knowledgeable but unusable model. How SFT differs from RL — one is pattern matching, the other is learning from feedback. How a reward model is trained and used. Why DPO can replace PPO for preference alignment. How LoRA adapts massive models by training only low-rank residuals — on a MacBook.
 

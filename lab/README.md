@@ -10,8 +10,11 @@ Unlike the notebooks, which build understanding step by step, the lab scripts ar
 lab/
 ├── gpt_train_v1.py          # The notebook training loop as a script (Shakespeare, char tokenizer)
 ├── gpt_train_v2.py          # Adds cosine LR schedule + gradient clipping (smol-smoltalk, tiktoken)
+├── moe_train.py             # Sparse Mixture-of-Experts GPT (Shakespeare, char tokenizer)
+├── finetune_train.py        # LoRA SFT + DPO fine-tuning of TinyLlama-1.1B-Chat
 └── utils/
-    ├── model.py              # Shared GPT model (imported by both scripts)
+    ├── model.py              # Shared GPT model (imported by gpt_train_v1/v2)
+    ├── moe_model.py           # Shared MoE-GPT model (imported by moe_train.py)
     ├── smoltalk_dataset.py   # Dataset loading, formatting, tokenising, batching
     └── checkpoints.py        # Save and load model checkpoints
 ```
@@ -52,9 +55,39 @@ uv run python gpt_train_v2.py --resume <id>                            # continu
 uv run python gpt_train_v2.py --warmup-steps 200 --clip-grad 0.5      # tune the optimizations
 ```
 
+### moe_train.py
+
+The training loop from `notebooks/moe/1_mixture_of_experts.ipynb` packaged as a script — same MoE-GPT, same routing and load-balancing loss, same checkpoint logic. Trains on tiny Shakespeare with a character tokenizer.
+
+```bash
+cd lab
+
+uv run python moe_train.py                                             # fresh run, 4 experts, top-1 (CPU)
+uv run python moe_train.py --n-experts 8                               # more capacity, same active compute
+uv run python moe_train.py --top-k 2                                   # route to 2 experts per token
+uv run python moe_train.py --resume <id> --steps 10000                 # continue a previous run
+```
+
+Prints total parameters alongside *active* parameters per token (`top_k` of `n_experts`) — the number that actually determines inference cost — and each eval step prints the current expert usage distribution so you can watch routing balance (or collapse) during training.
+
 Each run prints a short ID at startup. Use it with `--resume` to continue training in a new session — the checkpoint stores weights, optimizer state, hyperparameters, and step count so training resumes smoothly with no loss spike.
 
 Checkpoints are saved to `lab/checkpoints/` (gitignored).
+
+### finetune_train.py
+
+The pipeline from `notebooks/finetuning/1_finetuning.ipynb` packaged as a script — same LoRA adapter, same SFT then DPO stages, same medical Q&A and preference datasets. Unlike the other scripts, this one fine-tunes a pretrained chat model (TinyLlama-1.1B-Chat) rather than training from scratch.
+
+```bash
+cd lab
+
+uv run python finetune_train.py                              # fresh run: SFT then DPO
+uv run python finetune_train.py --skip-dpo                    # SFT only
+uv run python finetune_train.py --resume a3f1c2b4              # reuse a saved SFT adapter, run DPO
+uv run python finetune_train.py --sft-subset-size 1000 --dpo-subset-size 400
+```
+
+Both stages only update the LoRA adapter (~0.2% of parameters); the base model stays frozen and doubles as the DPO reference policy, so no second full model copy is needed. Adapters are saved to `lab/checkpoints/finetune_train_<id>/` (gitignored) — `--resume <id>` loads the saved SFT adapter to run DPO in a separate session without repeating SFT.
 
 ## Running
 
