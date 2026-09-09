@@ -1,7 +1,7 @@
 """
 LoRA fine-tuning of a pretrained chat model: SFT, then DPO.
 
-The notebook loop from notebooks/finetuning/1_finetuning.ipynb packaged as a
+The notebook loop from notebooks/beyond/2_finetuning.ipynb packaged as a
 script. Loads TinyLlama-1.1B-Chat, wraps it in a LoRA adapter, trains that
 adapter on medical Q&A pairs (Supervised Fine-Tuning), then continues training
 it on preference pairs (Direct Preference Optimization) so the model learns

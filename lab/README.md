@@ -12,9 +12,11 @@ lab/
 ├── gpt_train_v2.py          # Adds cosine LR schedule + gradient clipping (smol-smoltalk, tiktoken)
 ├── moe_train.py             # Sparse Mixture-of-Experts GPT (Shakespeare, char tokenizer)
 ├── finetune_train.py        # LoRA SFT + DPO fine-tuning of TinyLlama-1.1B-Chat
+├── diffusion_train.py       # Masking-diffusion LM, parallel generation (Shakespeare, char tokenizer)
 └── utils/
     ├── model.py              # Shared GPT model (imported by gpt_train_v1/v2)
     ├── moe_model.py           # Shared MoE-GPT model (imported by moe_train.py)
+    ├── diffusion_model.py    # Shared diffusion LM (imported by diffusion_train.py)
     ├── smoltalk_dataset.py   # Dataset loading, formatting, tokenising, batching
     └── checkpoints.py        # Save and load model checkpoints
 ```
@@ -57,7 +59,7 @@ uv run python gpt_train_v2.py --warmup-steps 200 --clip-grad 0.5      # tune the
 
 ### moe_train.py
 
-The training loop from `notebooks/moe/1_mixture_of_experts.ipynb` packaged as a script — same MoE-GPT, same routing and load-balancing loss, same checkpoint logic. Trains on tiny Shakespeare with a character tokenizer.
+The training loop from `notebooks/beyond/1_mixture_of_experts.ipynb` packaged as a script — same MoE-GPT, same routing and load-balancing loss, same checkpoint logic. Trains on tiny Shakespeare with a character tokenizer.
 
 ```bash
 cd lab
@@ -76,7 +78,7 @@ Checkpoints are saved to `lab/checkpoints/` (gitignored).
 
 ### finetune_train.py
 
-The pipeline from `notebooks/finetuning/1_finetuning.ipynb` packaged as a script — same LoRA adapter, same SFT then DPO stages, same medical Q&A and preference datasets. Unlike the other scripts, this one fine-tunes a pretrained chat model (TinyLlama-1.1B-Chat) rather than training from scratch.
+The pipeline from `notebooks/beyond/2_finetuning.ipynb` packaged as a script — same LoRA adapter, same SFT then DPO stages, same medical Q&A and preference datasets. Unlike the other scripts, this one fine-tunes a pretrained chat model (TinyLlama-1.1B-Chat) rather than training from scratch.
 
 ```bash
 cd lab
@@ -88,6 +90,25 @@ uv run python finetune_train.py --sft-subset-size 1000 --dpo-subset-size 400
 ```
 
 Both stages only update the LoRA adapter (~0.2% of parameters); the base model stays frozen and doubles as the DPO reference policy, so no second full model copy is needed. Adapters are saved to `lab/checkpoints/finetune_train_<id>/` (gitignored) — `--resume <id>` loads the saved SFT adapter to run DPO in a separate session without repeating SFT.
+
+### diffusion_train.py
+
+The training loop from `notebooks/beyond/3_diffusion_llms.ipynb` packaged as a script — same bidirectional diffusion LM, same random-noise-level masking objective, same checkpoint logic. Trains on tiny Shakespeare with a character tokenizer.
+
+```bash
+cd lab
+
+uv run python diffusion_train.py                                      # fresh run, small config (CPU)
+uv run python diffusion_train.py --block-size 128 --n-embd 128 --n-layers 6   # more capacity
+uv run python diffusion_train.py --gen-steps 8                        # fewer denoising rounds at generation time
+uv run python diffusion_train.py --resume <id> --steps 10000          # continue a previous run
+```
+
+Unlike the other scripts, generation isn't autoregressive: `generate()` starts from a block of nothing but `[MASK]` and reveals its most confident guesses a few at a time over `--gen-steps` rounds, so a whole block of characters is produced from far fewer forward passes than it has characters. The printed sample uses `_` to mark any position still masked when generation ends (only possible with very few `--gen-steps` relative to `--block-size`).
+
+Each run prints a short ID at startup. Use it with `--resume` to continue training in a new session — the checkpoint stores weights, optimizer state, hyperparameters, and step count so training resumes smoothly with no loss spike.
+
+Checkpoints are saved to `lab/checkpoints/` (gitignored).
 
 ## Running
 

@@ -1,5 +1,5 @@
 """
-MoE-GPT language model — shared between moe_train.py and notebooks/moe/1_mixture_of_experts.ipynb.
+MoE-GPT language model — shared between moe_train.py and notebooks/beyond/1_mixture_of_experts.ipynb.
 
     from utils.moe_model import MoEGPT
 
@@ -18,7 +18,7 @@ MoE-GPT language model — shared between moe_train.py and notebooks/moe/1_mixtu
 
 Same attention and residual structure as utils.model.GPT — the only change is the
 feed-forward sublayer, which is replaced by a bank of experts with a learned router.
-See notebooks/moe/1_mixture_of_experts.ipynb for the derivation.
+See notebooks/beyond/1_mixture_of_experts.ipynb for the derivation.
 
 All config is passed explicitly; there are no module-level globals.
 """
@@ -115,7 +115,7 @@ class _MoEBlock(nn.Module):
 
 
 class MoEGPT(nn.Module):
-    """Sparse mixture-of-experts GPT — the architecture from notebooks/moe/1_mixture_of_experts.ipynb.
+    """Sparse mixture-of-experts GPT — the architecture from notebooks/beyond/1_mixture_of_experts.ipynb.
 
     Identical attention and residual structure to utils.model.GPT; the dense
     feed-forward sublayer is replaced by SparseMoE in every block.

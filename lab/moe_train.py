@@ -1,5 +1,5 @@
 """
-Train the MoE-GPT from notebooks/moe/1_mixture_of_experts.ipynb on tiny Shakespeare.
+Train the MoE-GPT from notebooks/beyond/1_mixture_of_experts.ipynb on tiny Shakespeare.
 
 Same script as gpt_train_v1.py — same four-step loop, same checkpointing — with the
 dense feed-forward swapped for a routed bank of experts. Trains on CPU in a couple

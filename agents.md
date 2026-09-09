@@ -18,10 +18,10 @@ notebooks/
 │   ├── 1_embeddings.ipynb    # First language model, PyTorch tensors
 │   ├── 2_transformer.ipynb   # Attention mechanism, full GPT
 │   └── 3_modern_gpt.ipynb    # RMSNorm, Flash Attention, RoPE, GQA, KV cache, BPE
-├── moe/                       # Course 2 — Mixture of Experts (builds on Course 1)
-│   └── 1_mixture_of_experts.ipynb  # Router, sparse top-k routing, load-balancing loss
-└── finetuning/                # Course 3 — Fine-tuning and RL (builds on Course 1)
-    └── 1_finetuning.ipynb    # SFT, RLHF, DPO, LoRA
+└── beyond/                    # Course 2 — Beyond the Base GPT (each notebook builds on Course 1 only)
+    ├── 1_mixture_of_experts.ipynb  # Router, sparse top-k routing, load-balancing loss
+    ├── 2_finetuning.ipynb          # SFT, RLHF, DPO, LoRA
+    └── 3_diffusion_llms.ipynb      # Masking diffusion, bidirectional attention, parallel generation
 
 data/
 └── tinyshakespeare.txt   # tiny Shakespeare corpus (~1.1MB, 65 unique chars)
@@ -30,10 +30,11 @@ lab/
 ├── gpt_train_v1.py       # Shakespeare training loop as a command-line script
 ├── gpt_train_v2.py       # + cosine LR schedule, gradient clipping, smol-smoltalk
 ├── moe_train.py          # Sparse MoE-GPT training loop as a command-line script
-└── finetune_train.py     # LoRA SFT + DPO fine-tuning loop as a command-line script
+├── finetune_train.py     # LoRA SFT + DPO fine-tuning loop as a command-line script
+└── diffusion_train.py    # Masking-diffusion LM training loop as a command-line script
 ```
 
-**The foundational notebooks and Course 1 (`gpt/1`–`3`) form one continuous narrative.** Each builds on the last, replacing one abstraction with something concrete. Read them in order. **Courses 2 and 3 (`moe/`, `finetuning/`) build on Course 1** — each assumes the reader knows how a transformer block works. `moe/` replaces the feed-forward sublayer with a routed bank of experts; `finetuning/` takes a pretrained model and turns it into an assistant. Courses beyond Course 1 are independent of each other (each builds on the core path, not on one another), but each course's own notebooks are read in order.
+**The foundational notebooks and Course 1 (`gpt/1`–`3`) form one continuous narrative.** Each builds on the last, replacing one abstraction with something concrete. Read them in order. **Course 2 (`beyond/`) builds on Course 1** — each of its three notebooks assumes the reader knows how a transformer block works, but not the others: `1_mixture_of_experts.ipynb` replaces the feed-forward sublayer with a routed bank of experts, `2_finetuning.ipynb` takes a pretrained model and turns it into an assistant, and `3_diffusion_llms.ipynb` replaces autoregressive decoding with parallel masked-token generation. They're independent of each other and can be read in any order — the numbering is just a stable reference, not a sequence.
 
 ## Core principles
 
