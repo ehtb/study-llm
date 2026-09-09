@@ -73,7 +73,7 @@ Builds on Course 1's GPT. Every model built so far generates autoregressively: o
 
 ## Lab
 
-Standalone scripts that apply notebook concepts to real-world data — runnable from the command line, no notebook required. See [lab/README.md](lab/README.md) for details.
+Standalone scripts that apply notebook concepts to real-world data — runnable from the command line, no notebook required. See [lab/README.md](lab/README.md) for details, or [lab/runpod/README.md](lab/runpod/README.md) to run them on a rented GPU pod instead of a laptop.
 
 ## Prerequisites
 

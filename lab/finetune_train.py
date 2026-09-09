@@ -19,6 +19,11 @@ Usage
     python finetune_train.py --resume a3f1c2b4 --skip-dpo   # re-run SFT eval only, no training
     python finetune_train.py --sft-subset-size 1000 --dpo-subset-size 400
     python finetune_train.py --device cuda
+    python finetune_train.py --device cuda --checkpoint-dir /workspace/checkpoints
+
+On CUDA, the base model loads in bf16 automatically (fp32 elsewhere, where lower
+precision risks NaNs). Adapters are saved to <checkpoint-dir>/finetune_train_<id>/
+(gitignored by default under lab/checkpoints/).
 """
 
 import os
@@ -61,6 +66,9 @@ parser.add_argument("--max-length", type=int, default=256, help="max sequence le
 parser.add_argument("--batch-size", type=int, default=1, help="per-device batch size")
 parser.add_argument("--grad-accum", type=int, default=8, help="gradient accumulation steps")
 parser.add_argument("--device", default="auto", help="cpu | cuda | mps | auto")
+parser.add_argument("--checkpoint-dir", default="checkpoints",
+                    help="directory to save/load adapters (point this at a mounted "
+                         "volume, e.g. /workspace/checkpoints, to persist across pod restarts)")
 cli = parser.parse_args()
 
 if cli.skip_sft and not cli.resume:
@@ -80,15 +88,21 @@ if cli.device == "auto":
 else:
     device = cli.device
 
-# fp16/bf16 can produce NaNs on MPS; fp32 is the safe default across devices.
-dtype = torch.float32
+# fp16/bf16 can produce NaNs on MPS; fp32 is the safe default there. On CUDA
+# (e.g. a RunPod GPU pod), bf16 halves memory and roughly doubles throughput
+# with no stability cost, so use it whenever the GPU supports it.
+if device == "cuda" and torch.cuda.is_bf16_supported():
+    dtype = torch.bfloat16
+else:
+    dtype = torch.float32
+use_bf16 = dtype is torch.bfloat16
 
 # ---------------------------------------------------------------------------
 # Run ID and adapter paths
 # ---------------------------------------------------------------------------
 
 run_id = cli.resume or uuid.uuid4().hex[:8]
-RUN_DIR = f"checkpoints/finetune_train_{run_id}"
+RUN_DIR = f"{cli.checkpoint_dir}/finetune_train_{run_id}"
 SFT_ADAPTER = f"{RUN_DIR}/sft-adapter"
 DPO_ADAPTER = f"{RUN_DIR}/dpo-adapter"
 os.makedirs(RUN_DIR, exist_ok=True)
@@ -158,7 +172,8 @@ def load_base_model():
 
 base_model = load_base_model()
 total_params = sum(p.numel() for p in base_model.parameters())
-print(f"Parameters  : {total_params:,}  (~{total_params * 4 / 1e9:.1f} GB fp32)")
+bytes_per_param = 2 if use_bf16 else 4
+print(f"Parameters  : {total_params:,}  (~{total_params * bytes_per_param / 1e9:.1f} GB {'bf16' if use_bf16 else 'fp32'})")
 
 # ---------------------------------------------------------------------------
 # Stage 1: SFT — teach the format of helpful answers through imitation
@@ -203,7 +218,7 @@ else:
         max_length=cli.max_length,
         logging_steps=10,
         save_strategy="no",
-        fp16=False, bf16=False,
+        fp16=False, bf16=use_bf16,
         gradient_checkpointing=True,
         dataloader_pin_memory=False,
         report_to="none",
@@ -264,7 +279,7 @@ else:
         beta=cli.dpo_beta,
         logging_steps=5,
         save_strategy="no",
-        fp16=False, bf16=False,
+        fp16=False, bf16=use_bf16,
         gradient_checkpointing=True,
         dataloader_pin_memory=False,
         report_to="none",

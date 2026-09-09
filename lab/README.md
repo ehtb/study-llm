@@ -13,15 +13,20 @@ lab/
 ├── moe_train.py             # Sparse Mixture-of-Experts GPT (Shakespeare, char tokenizer)
 ├── finetune_train.py        # LoRA SFT + DPO fine-tuning of TinyLlama-1.1B-Chat
 ├── diffusion_train.py       # Masking-diffusion LM, parallel generation (Shakespeare, char tokenizer)
-└── utils/
-    ├── model.py              # Shared GPT model (imported by gpt_train_v1/v2)
-    ├── moe_model.py           # Shared MoE-GPT model (imported by moe_train.py)
-    ├── diffusion_model.py    # Shared diffusion LM (imported by diffusion_train.py)
-    ├── smoltalk_dataset.py   # Dataset loading, formatting, tokenising, batching
-    └── checkpoints.py        # Save and load model checkpoints
+├── utils/
+│   ├── model.py              # Shared GPT model (imported by gpt_train_v1/v2)
+│   ├── moe_model.py           # Shared MoE-GPT model (imported by moe_train.py)
+│   ├── diffusion_model.py    # Shared diffusion LM (imported by diffusion_train.py)
+│   ├── smoltalk_dataset.py   # Dataset loading, formatting, tokenising, batching
+│   └── checkpoints.py        # Save and load model checkpoints
+└── runpod/
+    ├── README.md              # How to run these scripts on a RunPod GPU pod
+    └── setup.sh               # One-shot setup script for a fresh pod
 ```
 
 `utils/` contains reusable modules shared across scripts. Import them with `from utils.module import ...`.
+
+Every training script accepts `--device` (`cpu` | `cuda` | `auto`, plus `mps` for `finetune_train.py`) and `--checkpoint-dir` (default `checkpoints/`, gitignored). Running on a rented GPU instead of a laptop? See [`runpod/README.md`](runpod/README.md).
 
 ## Scripts
 
@@ -74,7 +79,7 @@ Prints total parameters alongside *active* parameters per token (`top_k` of `n_e
 
 Each run prints a short ID at startup. Use it with `--resume` to continue training in a new session — the checkpoint stores weights, optimizer state, hyperparameters, and step count so training resumes smoothly with no loss spike.
 
-Checkpoints are saved to `lab/checkpoints/` (gitignored).
+Checkpoints are saved to `lab/checkpoints/` by default (gitignored); pass `--checkpoint-dir` to save elsewhere.
 
 ### finetune_train.py
 
@@ -89,7 +94,7 @@ uv run python finetune_train.py --resume a3f1c2b4              # reuse a saved S
 uv run python finetune_train.py --sft-subset-size 1000 --dpo-subset-size 400
 ```
 
-Both stages only update the LoRA adapter (~0.2% of parameters); the base model stays frozen and doubles as the DPO reference policy, so no second full model copy is needed. Adapters are saved to `lab/checkpoints/finetune_train_<id>/` (gitignored) — `--resume <id>` loads the saved SFT adapter to run DPO in a separate session without repeating SFT.
+Both stages only update the LoRA adapter (~0.2% of parameters); the base model stays frozen and doubles as the DPO reference policy, so no second full model copy is needed. Adapters are saved to `lab/checkpoints/finetune_train_<id>/` by default (gitignored, pass `--checkpoint-dir` to save elsewhere) — `--resume <id>` loads the saved SFT adapter to run DPO in a separate session without repeating SFT. On CUDA, the model loads in bf16 automatically (fp32 on CPU/MPS, where lower precision risks NaNs).
 
 ### diffusion_train.py
 
@@ -108,7 +113,7 @@ Unlike the other scripts, generation isn't autoregressive: `generate()` starts f
 
 Each run prints a short ID at startup. Use it with `--resume` to continue training in a new session — the checkpoint stores weights, optimizer state, hyperparameters, and step count so training resumes smoothly with no loss spike.
 
-Checkpoints are saved to `lab/checkpoints/` (gitignored).
+Checkpoints are saved to `lab/checkpoints/` by default (gitignored); pass `--checkpoint-dir` to save elsewhere.
 
 ## Running
 

@@ -21,3 +21,6 @@ lab/checkpoints/
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# RunPod flash CLI local logs
+.flash/

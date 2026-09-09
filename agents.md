@@ -31,7 +31,8 @@ lab/
 ├── gpt_train_v2.py       # + cosine LR schedule, gradient clipping, smol-smoltalk
 ├── moe_train.py          # Sparse MoE-GPT training loop as a command-line script
 ├── finetune_train.py     # LoRA SFT + DPO fine-tuning loop as a command-line script
-└── diffusion_train.py    # Masking-diffusion LM training loop as a command-line script
+├── diffusion_train.py    # Masking-diffusion LM training loop as a command-line script
+└── runpod/               # Deployment docs + setup script for running lab/ on a RunPod GPU pod
 ```
 
 **The foundational notebooks and Course 1 (`gpt/1`–`3`) form one continuous narrative.** Each builds on the last, replacing one abstraction with something concrete. Read them in order. **Course 2 (`beyond/`) builds on Course 1** — each of its three notebooks assumes the reader knows how a transformer block works, but not the others: `1_mixture_of_experts.ipynb` replaces the feed-forward sublayer with a routed bank of experts, `2_finetuning.ipynb` takes a pretrained model and turns it into an assistant, and `3_diffusion_llms.ipynb` replaces autoregressive decoding with parallel masked-token generation. They're independent of each other and can be read in any order — the numbering is just a stable reference, not a sequence.

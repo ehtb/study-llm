@@ -72,6 +72,9 @@ parser.add_argument("--clip-grad",   type=float, default=1.0,
                     help="gradient norm clipping threshold (0 = disabled)")
 parser.add_argument("--eval-every",  type=int,   default=200,  help="steps between loss estimates")
 parser.add_argument("--device",      default="auto",           help="cpu | cuda | auto")
+parser.add_argument("--checkpoint-dir", default="checkpoints",
+                    help="directory to save/load checkpoints (point this at a mounted "
+                         "volume, e.g. /workspace/checkpoints, to persist across pod restarts)")
 cli = parser.parse_args()
 
 # ---------------------------------------------------------------------------
@@ -97,7 +100,7 @@ else:
     run_id = uuid.uuid4().hex[:8]
     RESUME = False
 
-CHECKPOINT_PATH = f"checkpoints/gpt_train_v2_{run_id}.pt"
+CHECKPOINT_PATH = f"{cli.checkpoint_dir}/gpt_train_v2_{run_id}.pt"
 
 # The data seed is randomised per fresh run and saved in the checkpoint.
 # On resume it is restored, guaranteeing the same subset → same vocab →

@@ -23,7 +23,7 @@ Each run prints an ID at startup. Pass it to --resume to continue training in a 
 session. The checkpoint stores weights, optimizer state, hyperparameters, and step
 count so training resumes smoothly with no loss spike.
 
-Checkpoints are saved to lab/checkpoints/ (gitignored).
+Checkpoints are saved to lab/checkpoints/ (gitignored) by default; override with --checkpoint-dir.
 """
 
 import argparse
@@ -65,6 +65,9 @@ parser.add_argument("--lr",         type=float, default=3e-4,  help="AdamW learn
 parser.add_argument("--aux-coef",   type=float, default=0.01,  help="weight of the load-balancing loss")
 parser.add_argument("--eval-every", type=int,   default=500,   help="steps between loss estimates")
 parser.add_argument("--device",     default="auto",            help="cpu | cuda | auto")
+parser.add_argument("--checkpoint-dir", default="checkpoints",
+                    help="directory to save/load checkpoints (point this at a mounted "
+                         "volume, e.g. /workspace/checkpoints, to persist across pod restarts)")
 cli = parser.parse_args()
 
 # ---------------------------------------------------------------------------
@@ -90,7 +93,7 @@ else:
     run_id = uuid.uuid4().hex[:8]
     RESUME = False
 
-CHECKPOINT_PATH = f"checkpoints/moe_train_{run_id}.pt"
+CHECKPOINT_PATH = f"{cli.checkpoint_dir}/moe_train_{run_id}.pt"
 
 # ---------------------------------------------------------------------------
 # Hyperparameters
