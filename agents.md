@@ -15,13 +15,15 @@ notebooks/
 │   ├── 1_foundations.ipynb   # ML basics, gradient descent, linear/logistic regression
 │   └── 2_neural_net.ipynb    # Autograd engine, backprop, MLP (pure Python)
 ├── gpt/                      # Course 1 — Building a GPT from Scratch
-│   ├── 1_embeddings.ipynb    # First language model, PyTorch tensors
+│   ├── 1_embeddings.ipynb    # First language model, PyTorch tensors, maximum likelihood and KL
 │   ├── 2_transformer.ipynb   # Attention mechanism, full GPT
 │   └── 3_modern_gpt.ipynb    # RMSNorm, Flash Attention, RoPE, GQA, KV cache, BPE
 └── beyond/                    # Course 2 — Beyond the Base GPT (each notebook builds on Course 1 only)
     ├── 1_mixture_of_experts.ipynb  # Router, sparse top-k routing, load-balancing loss
-    ├── 2_finetuning.ipynb          # SFT, RLHF, DPO, LoRA
-    └── 3_diffusion_llms.ipynb      # Masking diffusion, bidirectional attention, parallel generation
+    ├── 2_finetuning.ipynb          # LoRA from scratch, SFT, RLHF, DPO
+    ├── 3_diffusion_llms.ipynb      # Masking diffusion, bidirectional attention, parallel generation
+    ├── 4_evaluation.ipynb          # Bootstrap, paired tests, seed variance, calibration
+    └── 5_optimizers.ipynb          # Momentum, RMSProp, Adam, AdamW, warmup, gradient clipping
 
 data/
 └── tinyshakespeare.txt   # tiny Shakespeare corpus (~1.1MB, 65 unique chars)
@@ -35,7 +37,7 @@ lab/
 └── runpod/               # Deployment docs + setup script for running lab/ on a RunPod GPU pod
 ```
 
-**The foundational notebooks and Course 1 (`gpt/1`–`3`) form one continuous narrative.** Each builds on the last, replacing one abstraction with something concrete. Read them in order. **Course 2 (`beyond/`) builds on Course 1** — each of its three notebooks assumes the reader knows how a transformer block works, but not the others: `1_mixture_of_experts.ipynb` replaces the feed-forward sublayer with a routed bank of experts, `2_finetuning.ipynb` takes a pretrained model and turns it into an assistant, and `3_diffusion_llms.ipynb` replaces autoregressive decoding with parallel masked-token generation. They're independent of each other and can be read in any order — the numbering is just a stable reference, not a sequence.
+**The foundational notebooks and Course 1 (`gpt/1`–`3`) form one continuous narrative.** Each builds on the last, replacing one abstraction with something concrete. Read them in order. **Course 2 (`beyond/`) builds on Course 1** — each of its five notebooks assumes the reader knows how a transformer block works, but not the others: `1_mixture_of_experts.ipynb` replaces the feed-forward sublayer with a routed bank of experts, `2_finetuning.ipynb` takes a pretrained model and turns it into an assistant, `3_diffusion_llms.ipynb` replaces autoregressive decoding with parallel masked-token generation, `4_evaluation.ipynb` tests whether a difference between two models is real, and `5_optimizers.ipynb` builds AdamW from plain gradient descent. They're independent of each other and can be read in any order — the numbering is just a stable reference, not a sequence.
 
 ## Core principles
 

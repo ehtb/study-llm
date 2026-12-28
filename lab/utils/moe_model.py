@@ -52,6 +52,8 @@ class SparseMoE(nn.Module):
     A linear router scores every token against n_experts. Each token is sent to its
     top_k highest-scoring experts (top_k=1 is the Switch Transformer setup); their
     outputs are combined with softmax weights renormalised over just those k experts.
+    With top_k=1 the single output is scaled by its router probability instead, as in
+    the Switch Transformer, so that the router gets a gradient from the prediction loss.
     Only the routed tokens run through each expert, so compute per token stays at
     top_k expert-forwards regardless of n_experts — the extra experts add capacity
     (parameters), not cost (FLOPs).
@@ -79,7 +81,12 @@ class SparseMoE(nn.Module):
         logits = self.router(x_flat)                               # (N, E)
         probs  = F.softmax(logits, dim=-1)                          # (N, E) full distribution
         topk_val, topk_idx = probs.topk(self.top_k, dim=-1)         # (N, k) each
-        topk_gate = topk_val / topk_val.sum(dim=-1, keepdim=True)   # renormalise over selected k
+        if self.top_k == 1:
+            # Renormalising one value gives v / v = 1, a constant with no gradient, and the
+            # router would learn nothing from the prediction loss. Keep the probability itself.
+            topk_gate = topk_val
+        else:
+            topk_gate = topk_val / topk_val.sum(dim=-1, keepdim=True)   # renormalise over selected k
 
         out    = torch.zeros_like(x_flat)
         counts = torch.zeros(self.n_experts, device=x.device)

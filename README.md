@@ -31,7 +31,7 @@ Build a modern language model, component by component. Each notebook removes one
 
 #### 1. [Embeddings](notebooks/gpt/1_embeddings.ipynb) — The First Language Model
 
-Scalars become tensors (verified to be the same autograd engine on the exact `(a+b)*b` example), and characters become learned vectors via an embedding table. An MLP trained on 8 characters of Shakespeare beats the bigram baseline, then hits a wall: its fixed context cannot scale.
+Scalars become tensors (verified to be the same autograd engine on the exact `(a+b)*b` example), and characters become learned vectors via an embedding table. An MLP trained on 8 characters of Shakespeare beats the bigram baseline, then hits a wall: its fixed context cannot scale. Along the way, cross-entropy, MSE and L2 regularization all turn out to come from maximum likelihood.
 
 **You'll learn:** Why raw token IDs can't be fed to networks, why one-hot encoding is correct but a dead end, the `one_hot(i) @ W == W[i]` identity, why untrained loss equals `-log(1/vocab_size)`, and the three structural reasons this MLP architecture fails to scale. **That wall is why attention exists.**
 
@@ -51,7 +51,7 @@ The GPT from notebook 2 is the 2020 baseline. Every production model since — L
 
 ### Course 2 — Beyond the Base GPT
 
-Three independent extensions of Course 1's GPT — a new sublayer, a new training pipeline, a new generation mechanism. Each notebook assumes only Course 1, not the others in this course, so they can be read in any order.
+Three independent extensions of Course 1's GPT (a new sublayer, a new training pipeline, a new generation mechanism), plus two notebooks on the tools around the model: how to evaluate it and how to optimize it. Each notebook assumes only Course 1, not the others in this course, so they can be read in any order.
 
 #### 1. [Mixture of Experts](notebooks/beyond/1_mixture_of_experts.ipynb) — Sparse Compute at Scale
 
@@ -63,13 +63,25 @@ Builds on Course 1's transformer block. One idea, developed to a working model: 
 
 Builds on Course 1's GPT. Takes a pretrained model — a fluent but unusable next-token predictor — and turns it into an assistant. The GPT from Course 1 is a next-token predictor; to turn it into a useful assistant, it undergoes fine-tuning — but fine-tuning is not one thing. This notebook walks the full pipeline: Supervised Fine-Tuning (SFT) teaches the model the format of helpful responses through imitation; Reinforcement Learning from Human Feedback (RLHF) then aligns it to human preferences using reward signals rather than labels. Direct Preference Optimization (DPO) is shown as a simpler alternative that skips the reward model entirely.
 
-**You'll learn:** Why pre-training alone produces a knowledgeable but unusable model. How SFT differs from RL — one is pattern matching, the other is learning from feedback. How a reward model is trained and used. Why DPO can replace PPO for preference alignment. How LoRA adapts massive models by training only low-rank residuals — on a MacBook.
+**You'll learn:** Why pre-training alone produces a knowledgeable but unusable model. How SFT differs from RL — one is pattern matching, the other is learning from feedback. How a reward model is trained and used. Why DPO can replace PPO for preference alignment. How LoRA adapts massive models by training only low-rank residuals — on a MacBook. You write a LoRA layer by hand, compare its error with the best the SVD allows, and check it against the `peft` library.
 
 #### 3. [Diffusion LLMs](notebooks/beyond/3_diffusion_llms.ipynb) — Generating Many Tokens at Once
 
 Builds on Course 1's GPT. Every model built so far generates autoregressively: one token per forward pass, strictly left to right. This notebook builds the alternative from scratch — discrete (masking) diffusion, the mechanism behind LLaDA, Mercury, and Gemini Diffusion. A bidirectional model, trained to fill in randomly masked characters at every noise level, generates a full block of tiny Shakespeare through iterative parallel unmasking instead of one character at a time.
 
 **You'll learn:** Why autoregressive generation is sequential by construction, not by a missing optimization. How discrete diffusion replaces Gaussian noise with a `[MASK]` token. Why the denoiser needs bidirectional attention where a GPT needs a causal mask. How reveal-the-confident-guesses sampling turns `T` sequential steps into `S` parallel ones — and what that trade costs in quality.
+
+#### 4. [Evaluation](notebooks/beyond/4_evaluation.ipynb): Is That Difference Real?
+
+Takes a dense GPT and a Mixture of Experts variant whose validation losses differ by 0.014, and asks whether the gap means anything. Builds the tools to answer that from scratch: standard errors, the bootstrap, paired comparisons, and a permutation test over repeated training runs. The first gap turns out to be noise. A second one, from an MoE whose router can learn, turns out to be real. Then it checks whether the model's probabilities can be trusted, using a reliability diagram and temperature scaling.
+
+**You'll learn:** How to put an error bar on a validation loss. Why comparing models on the same data is so much sharper. Why two random seeds can give confident and opposite answers, and how many runs a claim about a method needs. Why picking the best of 20 variants misleads you. How accuracy can hide an overconfident model.
+
+#### 5. [Optimizers](notebooks/beyond/5_optimizers.ipynb): From Gradient Descent to AdamW
+
+Opens the box that every notebook since the transformer has used. Starts with gradient descent stuck in a narrow valley and adds one idea at a time (momentum, per-parameter step sizes, bias correction, decoupled weight decay) until the result matches `torch.optim.AdamW`. Covers warmup and gradient clipping, then compares all the optimizers on a small language model, each at its own best learning rate.
+
+**You'll learn:** Why curvature sets a speed limit on the learning rate. Why Adam's first step would be 3 times too large without bias correction. What the W in AdamW fixes. Why optimizers have to be compared at their own best learning rates.
 
 ## Lab
 
