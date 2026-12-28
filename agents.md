@@ -23,7 +23,8 @@ notebooks/
     ├── 2_finetuning.ipynb          # LoRA from scratch, SFT, RLHF, DPO
     ├── 3_diffusion_llms.ipynb      # Masking diffusion, bidirectional attention, parallel generation
     ├── 4_evaluation.ipynb          # Bootstrap, paired tests, seed variance, calibration
-    └── 5_optimizers.ipynb          # Momentum, RMSProp, Adam, AdamW, warmup, gradient clipping
+    ├── 5_optimizers.ipynb          # Momentum, RMSProp, Adam, AdamW, warmup, gradient clipping
+    └── 6_design_your_own_llm.ipynb # Architecture lab: test bench, ablations, linear attention, design challenges
 
 data/
 └── tinyshakespeare.txt   # tiny Shakespeare corpus (~1.1MB, 65 unique chars)
@@ -37,7 +38,7 @@ lab/
 └── runpod/               # Deployment docs + setup script for running lab/ on a RunPod GPU pod
 ```
 
-**The foundational notebooks and Course 1 (`gpt/1`–`3`) form one continuous narrative.** Each builds on the last, replacing one abstraction with something concrete. Read them in order. **Course 2 (`beyond/`) builds on Course 1** — each of its five notebooks assumes the reader knows how a transformer block works, but not the others: `1_mixture_of_experts.ipynb` replaces the feed-forward sublayer with a routed bank of experts, `2_finetuning.ipynb` takes a pretrained model and turns it into an assistant, `3_diffusion_llms.ipynb` replaces autoregressive decoding with parallel masked-token generation, `4_evaluation.ipynb` tests whether a difference between two models is real, and `5_optimizers.ipynb` builds AdamW from plain gradient descent. They're independent of each other and can be read in any order — the numbering is just a stable reference, not a sequence.
+**The foundational notebooks and Course 1 (`gpt/1`–`3`) form one continuous narrative.** Each builds on the last, replacing one abstraction with something concrete. Read them in order. **Course 2 (`beyond/`) builds on Course 1** — each of its six notebooks assumes the reader knows how a transformer block works, but not the others: `1_mixture_of_experts.ipynb` replaces the feed-forward sublayer with a routed bank of experts, `2_finetuning.ipynb` takes a pretrained model and turns it into an assistant, `3_diffusion_llms.ipynb` replaces autoregressive decoding with parallel masked-token generation, `4_evaluation.ipynb` tests whether a difference between two models is real, `5_optimizers.ipynb` builds AdamW from plain gradient descent, and `6_design_your_own_llm.ipynb` is a lab where the reader designs and tests architectures. They're independent of each other and can be read in any order — the numbering is just a stable reference, not a sequence.
 
 ## Core principles
 

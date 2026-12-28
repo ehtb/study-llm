@@ -1,14 +1,14 @@
 [project]
 name = "transformer"
 version = "0.1.0"
-description = "Machine learning from first principles — GPT, recommendation engines, and beyond, built from scratch in Jupyter notebooks"
+description = "Large language models from first principles, built from scratch in Jupyter notebooks"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
     { name = "Edo Balvers", email = "i@edo.me" }
 ]
-keywords = ["machine-learning", "deep-learning", "transformers", "language-models", "recommendation-systems", "reinforcement-learning", "jupyter", "educational"]
+keywords = ["machine-learning", "deep-learning", "transformers", "language-models", "llm", "reinforcement-learning", "jupyter", "educational"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Education",

@@ -1,9 +1,9 @@
-# Machine Learning from First Principles
+# Large Language Models from First Principles
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 
-A hands-on study of machine learning concepts, built from scratch.
+A hands-on study of how large language models work, built from scratch: from a single gradient to a fine-tuned assistant.
 
 ## Notebooks
 
@@ -51,7 +51,7 @@ The GPT from notebook 2 is the 2020 baseline. Every production model since — L
 
 ### Course 2 — Beyond the Base GPT
 
-Three independent extensions of Course 1's GPT (a new sublayer, a new training pipeline, a new generation mechanism), plus two notebooks on the tools around the model: how to evaluate it and how to optimize it. Each notebook assumes only Course 1, not the others in this course, so they can be read in any order.
+Three independent extensions of Course 1's GPT (a new sublayer, a new training pipeline, a new generation mechanism), plus two notebooks on the tools around the model (how to evaluate it and how to optimize it) and a lab for designing your own. Each notebook assumes only Course 1, not the others in this course, so they can be read in any order.
 
 #### 1. [Mixture of Experts](notebooks/beyond/1_mixture_of_experts.ipynb) — Sparse Compute at Scale
 
@@ -82,6 +82,12 @@ Takes a dense GPT and a Mixture of Experts variant whose validation losses diffe
 Opens the box that every notebook since the transformer has used. Starts with gradient descent stuck in a narrow valley and adds one idea at a time (momentum, per-parameter step sizes, bias correction, decoupled weight decay) until the result matches `torch.optim.AdamW`. Covers warmup and gradient clipping, then compares all the optimizers on a small language model, each at its own best learning rate.
 
 **You'll learn:** Why curvature sets a speed limit on the learning rate. Why Adam's first step would be 3 times too large without bias correction. What the W in AdamW fixes. Why optimizers have to be compared at their own best learning rates.
+
+#### 6. [Design Your Own LLM](notebooks/beyond/6_design_your_own_llm.ipynb): An Architecture Lab
+
+A test bench for your own ideas. The notebook supplies a small language model with replaceable parts, three tests that show what a design can and can't do, and a check that catches models peeking at the next token. You start by breaking a GPT one part at a time, follow one worked example (attention that runs on a fixed-size memory), and then take on design challenges, with hints if you want them.
+
+**You'll learn:** Which parts of a transformer block a small model can do without, and which it can't. Why a single loss number hides what a model is unable to do. How linear attention turns into a recurrent network. How to run an architecture experiment: predict, test, confirm over several seeds, and log what you learned.
 
 ## Lab
 
