@@ -27,3 +27,6 @@ Thumbs.db
 
 # Serena (local tool config)
 .serena/
+
+# Personal Claude Code skill
+.claude/skills/humanizer/
