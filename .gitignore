@@ -24,3 +24,6 @@ Thumbs.db
 
 # RunPod flash CLI local logs
 .flash/
+
+# Serena (local tool config)
+.serena/
